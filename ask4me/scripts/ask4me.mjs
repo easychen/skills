@@ -59,6 +59,7 @@ Options:
   --api-key <key>           default: $ASK4ME_API_KEY, or auto-generated & saved
   --invite <invite>         used when auto-generating a key; default ${DEFAULT_INVITE}
   --notify-sendkey <key>    ServerChan SendKey (required for create/ask)
+                            scx-... (Max) / sctp... (SC3) / SCT... (Turbo)
   --title <text>            default: 需要你的确认
   --body <text>             default: 请打开链接查看并提交。
   --mcd <text>              MCD controls (buttons / input)
@@ -76,7 +77,7 @@ Options:
   -h, --help                show this help
 
 Required setup:
-  export ASK4ME_SERVERCHAN_SENDKEY="SCT..."   # or sctp...
+  export ASK4ME_SERVERCHAN_SENDKEY="scx-..."  # or sctp... / SCT...
   # No SendKey? Open https://sct.ftqq.com/ and copy one.
 
 Usage:

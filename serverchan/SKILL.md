@@ -1,22 +1,26 @@
 ---
 name: serverchan
-description: 通过 Server 酱（方糖）向微信/App 推送消息通知。当你需要把执行结果、告警、任务完成情况等推送到自己的手机（Server酱Turbo SCT 或 Server酱³ SC3 均支持，自动按 SendKey 前缀识别）时使用本技能。支持标题、Markdown 正文，以及 tags/short/channel 等可选参数。
-tags: [notification, push, serverchan, wechat]
+description: 通过 Server 酱（方糖）向微信/App 推送消息通知。支持 Server酱 Max（scx- 前缀）、Server酱³（sctp 前缀）与 Server酱 Turbo（SCT 前缀），自动按 SendKey 前缀识别推送端点。当你需要把执行结果、告警、任务完成情况等推送到自己的手机时使用本技能。支持标题、Markdown 正文，以及 tags/short/channel 等可选参数。
+tags: [notification, push, serverchan, wechat, max]
 allowed-tools:
   - Bash
 env_vars:
   - key: SERVERCHAN_SENDKEY
     required: true
-    desc: Server 酱 SendKey。SCT(Turbo) 形如 SCTxxxxxx；SC3 形如 sctp<数字>t<token>。在当前项目环境变量中配置，脚本按前缀自动选择推送端点。
+    desc: Server 酱 SendKey。Max 形如 scx-<uid>-<token>；SC3 形如 sctp<数字>t<token>；Turbo 形如 SCTxxxxxx。在当前项目环境变量中配置，脚本按前缀自动选择推送端点。
 ---
 
 # Server 酱 · 微信消息推送
 
 通过 Server 酱把消息推送到微信/App。逻辑对齐 [easychen/serverchan-sdk](https://github.com/easychen/serverchan-sdk)，
-**同时兼容 Server酱Turbo(SCT) 与 Server酱³(SC3)**，按 SendKey 前缀自动选择端点，无需额外配置：
+**同时兼容 Server酱 Max、Server酱³(SC3) 与 Server酱Turbo(SCT)**，按 SendKey 前缀自动选择端点，无需额外配置：
 
+- SendKey 以 `scx-` 开头 → **Server酱 Max**：`https://<uid>.max.ft07.com/<sendkey>.send`（`uid` 取自 `scx-<uid>-`）
 - SendKey 以 `sctp` 开头 → SC3：`https://<num>.push.ft07.com/send/<sendkey>.send`（`num` 取自 `sctp<num>t`）
 - 其余（`SCT…`）→ Turbo：`https://sctapi.ftqq.com/<sendkey>.send`
+
+> **Max 的 SendKey 区分大小写**，原样使用，不要做任何大小写转换。
+> 前缀是 `scx-` 但格式非法时脚本会直接报错退出，**不会**静默回落到 Turbo 端点。
 
 > 本技能自包含，所有命令内联在本文件中，不依赖任何外部脚本文件——直接复制运行即可。
 
@@ -32,13 +36,15 @@ env_vars:
 if [ -z "${SERVERCHAN_SENDKEY:-}" ]; then
   echo "[serverchan] ✗ 缺少环境变量 SERVERCHAN_SENDKEY，已停止。"
   echo "  请在 Server 酱后台获取 SendKey 并加入当前项目环境变量 SERVERCHAN_SENDKEY："
-  echo "  · Server酱Turbo(SCT)：https://sct.ftqq.com  → SendKey 形如 SCTxxxxxx"
-  echo "  · Server酱³(SC3)    ：https://sc3.ft07.com   → SendKey 形如 sctp<数字>t<token>"
+  echo "  · Server酱 Max      ：https://max.ft07.com → SendKey 形如 scx-<uid>-<token>"
+  echo "  · Server酱³(SC3)    ：https://sc3.ft07.com → SendKey 形如 sctp<数字>t<token>"
+  echo "  · Server酱Turbo(SCT)：https://sct.ftqq.com → SendKey 形如 SCTxxxxxx"
 else
   case "$SERVERCHAN_SENDKEY" in
+    scx-*) echo "[serverchan] ✓ SendKey 已配置（Max / scx…，长度 ${#SERVERCHAN_SENDKEY}）" ;;
     sctp*) echo "[serverchan] ✓ SendKey 已配置（SC3 / sctp…，长度 ${#SERVERCHAN_SENDKEY}）" ;;
     SCT*)  echo "[serverchan] ✓ SendKey 已配置（SCT / SCT…，长度 ${#SERVERCHAN_SENDKEY}）" ;;
-    *)     echo "[serverchan] ⚠ SendKey 已配置，但前缀既非 sctp(SC3) 也非 SCT(Turbo)，请确认是否正确" ;;
+    *)     echo "[serverchan] ⚠ SendKey 已配置，但前缀既非 scx-(Max)、sctp(SC3) 也非 SCT(Turbo)，请确认是否正确" ;;
   esac
 fi
 ```
@@ -52,6 +58,9 @@ fi
 ```bash
 KEY="$SERVERCHAN_SENDKEY"
 case "$KEY" in
+  scx-*)
+    UID="$(printf '%s' "$KEY" | sed -n 's/^scx-\([1-9][0-9]*\)-.*/\1/p')"
+    URL="https://${UID}.max.ft07.com/${KEY}.send" ;;
   sctp*)
     NUM="$(printf '%s' "$KEY" | sed -n 's/^sctp\([0-9][0-9]*\)t.*/\1/p')"
     URL="https://${NUM}.push.ft07.com/send/${KEY}.send" ;;
@@ -81,13 +90,14 @@ curl -sS -X POST "$URL" \
   --data-urlencode "short=CPU 95%"
 ```
 
-常用字段：`tags`（`|` 分隔多标签）、`short`（卡片摘要）、`channel`（指定通道）、`noip`（隐藏调用 IP）。
+常用字段：`tags`（`|` 分隔多标签）、`short`（卡片摘要）、`channel`（指定通道，仅 SCT）、`noip`（隐藏调用 IP，仅 SCT）。
 
 ## 范式：把执行结果推送给自己
 
 ```bash
 KEY="$SERVERCHAN_SENDKEY"
 case "$KEY" in
+  scx-*) UID="$(printf '%s' "$KEY" | sed -n 's/^scx-\([1-9][0-9]*\)-.*/\1/p')"; URL="https://${UID}.max.ft07.com/${KEY}.send" ;;
   sctp*) NUM="$(printf '%s' "$KEY" | sed -n 's/^sctp\([0-9][0-9]*\)t.*/\1/p')"; URL="https://${NUM}.push.ft07.com/send/${KEY}.send" ;;
   *)     URL="https://sctapi.ftqq.com/${KEY}.send" ;;
 esac
@@ -99,4 +109,4 @@ else
 fi
 ```
 
-> 批量/高频场景：请把多条结果**合并成一条**摘要推送，尊重免费额度（每天有限），避免刷屏。
+> 批量/高频场景：请把多条结果**合并成一条**摘要推送，尊重额度限制（每分钟有限），避免刷屏。

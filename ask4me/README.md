@@ -4,7 +4,7 @@
 
 - **默认公共试用服务**：`https://ask.app.ft07.com`，邀请码 `askd-2026`。
 - **装完即用**：首次运行自动生成并保存 API key，不需要手动 keygen。
-- **唯一需要配置的是 ServerChan SendKey**：没有就去 <https://sct.ftqq.com/> 微信扫码登录，复制 SendKey。
+- **唯一需要配置的是 ServerChan SendKey**：没有就去 <https://max.ft07.com>（Server酱 Max）或 <https://sct.ftqq.com/>（Turbo）微信扫码登录，复制 SendKey。
 - E2EE 可选；开启后正文/表单/回答在客户端加密，页面输入口令解密。
 - **试用不稳定**：可能限流、停机或清理数据；正式使用请自建：<https://github.com/easychen/ask4me>。
 
@@ -20,7 +20,7 @@ npx skills add easychen/skills --skill ask4me
 
 ```bash
 # 必填：ServerChan SendKey
-export ASK4ME_SERVERCHAN_SENDKEY="SCT..."   # 或 sctp...
+export ASK4ME_SERVERCHAN_SENDKEY="scx-..."  # 或 sctp... / SCT...
 
 # 可选：E2EE 口令（不要提交到仓库）
 export ASK4ME_E2EE_PASSWORD="和回答者另行约定的口令"

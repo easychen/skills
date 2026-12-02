@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Server 酱消息推送。逻辑对齐 easychen/serverchan-sdk：
+#   - SendKey 以 scx- 开头 → Server酱 Max：https://<uid>.max.ft07.com/<sendkey>.send
+#     其中 uid 取自 sendkey 的 ^scx-([1-9][0-9]*)-
 #   - SendKey 以 sctp 开头 → Server酱³(SC3)：https://<num>.push.ft07.com/send/<sendkey>.send
 #     其中 num 取自 sendkey 的 ^sctp(\d+)t
 #   - 其余 → Server酱Turbo(SCT)：https://sctapi.ftqq.com/<sendkey>.send
+# Max 的 SendKey 区分大小写，不做任何大小写转换。
 # POST JSON：{title, desp, ...options}；options 透传额外字段（tags/short/channel/noip 等）。
 #
 # 用法:
@@ -30,6 +33,15 @@ fi
 
 # 选择推送端点（不打印完整 sendkey）
 case "$SERVERCHAN_SENDKEY" in
+  scx-*)
+    # uid 为正整数（无前导 0），后面跟非空的 Key 主体
+    uid="$(printf '%s' "$SERVERCHAN_SENDKEY" | sed -n 's/^scx-\([1-9][0-9]*\)-.*/\1/p')"
+    if [ -z "$uid" ]; then
+      echo "[serverchan] SendKey 以 scx- 开头但格式非法(应为 scx-<uid>-<token>)。" >&2
+      exit 2
+    fi
+    URL="https://${uid}.max.ft07.com/${SERVERCHAN_SENDKEY}.send"
+    ;;
   sctp*)
     num="$(printf '%s' "$SERVERCHAN_SENDKEY" | sed -n 's/^sctp\([0-9][0-9]*\)t.*/\1/p')"
     if [ -z "$num" ]; then

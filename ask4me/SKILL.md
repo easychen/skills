@@ -15,7 +15,7 @@ env_vars:
     desc: 可选；不填时首次运行会自动生成并保存到 ~/.config/ask4me/config.json
   - key: ASK4ME_SERVERCHAN_SENDKEY
     required: true
-    desc: ServerChan SendKey（SCT... 或 sctp...），必填；没有就去 https://sct.ftqq.com/ 登录复制
+    desc: ServerChan SendKey（scx-... / sctp... / SCT...），必填；没有就去 https://max.ft07.com 或 https://sct.ftqq.com 登录复制
   - key: ASK4ME_E2EE_PASSWORD
     required: false
     desc: 可选 E2EE 口令；不要写入仓库、日志或通知正文
@@ -34,7 +34,7 @@ Ask4Me 是一个已部署好的 Human-in-the-Loop 服务：你发一个请求，
 1. 确认 Node 18+：`node -v`
 2. 先准备 ServerChan SendKey（必填）：
    - 有：保存到 `ASK4ME_SERVERCHAN_SENDKEY`；
-   - 没有：引导用户打开 <https://sct.ftqq.com/> → 微信扫码登录（自动注册）→ 复制 SendKey（`SCT...` 或 `sctp...`）→ 保存到 `ASK4ME_SERVERCHAN_SENDKEY`。
+   - 没有：引导用户打开 <https://max.ft07.com>（Server酱 Max）或 <https://sct.ftqq.com/>（Turbo）→ 微信扫码登录（自动注册）→ 复制 SendKey（`scx-...` / `sctp...` / `SCT...`）→ 保存到 `ASK4ME_SERVERCHAN_SENDKEY`。
    - **没有 SendKey 不要创建请求。**
 3. 发请求：`node scripts/ask4me.mjs ask --title "确认发布" --body "请确认"`
    - 首次运行会自动生成并保存 API key，不需要手动 keygen。
@@ -93,7 +93,7 @@ node -v
 
 1. 打开 <https://sct.ftqq.com/>；
 2. 微信扫码登录（没有账号会自动注册）；
-3. 复制 SendKey（形如 `SCT...` 或 `sctp...`）；
+3. 复制 SendKey（Server酱 Max 形如 `scx-<uid>-<token>`，Turbo 形如 `SCT...`，SC3 形如 `sctp...`）；
 4. 保存到当前项目环境变量 `ASK4ME_SERVERCHAN_SENDKEY`。
 
 如果用户没有 SendKey，**停下来引导他完成这一步**，不要创建请求，也不要用所谓的“链接模式”绕过。不要 echo / log SendKey。
@@ -217,7 +217,7 @@ E2EE 开启时，`data.text` / `data.payload` 已在本地解密，直接使用�
 
 | 现象 | 处理 |
 |---|---|
-| 没有 `ASK4ME_SERVERCHAN_SENDKEY` | 停下来，引导用户去 <https://sct.ftqq.com/> 微信扫码登录并复制 SendKey；不要创建请求 |
+| 没有 `ASK4ME_SERVERCHAN_SENDKEY` | 停下来，引导用户去 <https://max.ft07.com> 或 <https://sct.ftqq.com/> 微信扫码登录并复制 SendKey；不要创建请求 |
 | `401 Unauthorized` | 自动保存的 key 失效或邀请码被更换；删掉 `~/.config/ask4me/config.json` 后重试，或 `--invite` 指定新邀请码 |
 | `notify.failed` | SendKey 无效/被限流；让用户检查 ServerChan，或更换 SendKey |
 | 点 OK 后 `403 forbidden` | 请求已过期（默认 1 小时）；让用户尽快点，或重发并调大 `--expires` |

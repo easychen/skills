@@ -4,8 +4,9 @@
 
 发送逻辑对齐官方 SDK [easychen/serverchan-sdk](https://github.com/easychen/serverchan-sdk)，**同时兼容**：
 
-- **Server酱Turbo（SCT）** — SendKey 形如 `SCTxxxxxx`
+- **Server酱 Max** — SendKey 形如 `scx-<uid>-<token>`
 - **Server酱³（SC3）** — SendKey 形如 `sctp<数字>t<token>`
+- **Server酱Turbo（SCT）** — SendKey 形如 `SCTxxxxxx`
 
 按 SendKey 前缀**自动选择推送端点**，无需任何额外配置。纯 `bash` + `curl` 实现，零依赖。
 
@@ -26,13 +27,16 @@ npx skills add easychen/serverchan-skill -g
 在环境变量中提供你的 Server 酱 SendKey：
 
 ```bash
-export SERVERCHAN_SENDKEY="SCTxxxxxx"        # Server酱Turbo
+export SERVERCHAN_SENDKEY="scx-1-xxxxxxxx"    # Server酱 Max
 # 或
 export SERVERCHAN_SENDKEY="sctp123txxxxxx"   # Server酱³
+# 或
+export SERVERCHAN_SENDKEY="SCTxxxxxx"        # Server酱Turbo
 ```
 
-- Server酱Turbo SendKey：https://sct.ftqq.com
+- Server酱 Max SendKey：https://max.ft07.com
 - Server酱³ SendKey：https://sc3.ft07.com
+- Server酱Turbo SendKey：https://sct.ftqq.com
 
 > ⚠️ SendKey 等同推送凭证，请勿提交进代码库或打印到日志。本技能脚本绝不会 echo / log SendKey。
 
@@ -69,8 +73,11 @@ bash scripts/check-env.sh
 
 | SendKey 前缀 | 推送端点 |
 |--------------|----------|
+| `scx-`（Max） | `https://<uid>.max.ft07.com/<sendkey>.send`（`uid` 取自 `scx-<uid>-`） |
 | `sctp`（SC3） | `https://<num>.push.ft07.com/send/<sendkey>.send`（`num` 取自 `sctp<num>t`） |
 | 其它（SCT） | `https://sctapi.ftqq.com/<sendkey>.send` |
+
+> Max 的 SendKey **区分大小写**。前缀是 `scx-` 但格式非法时脚本直接报错退出，不会静默回落到 Turbo 端点。
 
 POST JSON `{title, desp, ...options}`，`Content-Type: application/json;charset=utf-8`。
 

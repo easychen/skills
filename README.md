@@ -70,7 +70,7 @@ skills/
 
 - **目录**：[`serverchan/`](./serverchan/)
 - **来源**：[easychen/serverchan-skill](https://github.com/easychen/serverchan-skill)
-- **说明**：通过 Server 酱（方糖）向微信/App 推送消息通知，支持标题、Markdown 正文及 tags/short/channel 等可选参数，自动识别 SCT / SC3 SendKey。
+- **说明**：通过 Server 酱（方糖）向微信/App 推送消息通知，支持标题、Markdown 正文及 tags/short/channel 等可选参数，自动识别 Max（`scx-`）/ SC3（`sctp`）/ Turbo（`SCT`）SendKey。
 
 ### cve-daily
 
